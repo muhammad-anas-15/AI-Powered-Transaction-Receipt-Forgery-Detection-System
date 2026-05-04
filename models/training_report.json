@@ -1,0 +1,49 @@
+{
+  "best_model": "KNN (k=5)",
+  "best_auc": 1.0,
+  "feature_names": [
+    "ela_mean",
+    "ela_std",
+    "ela_max",
+    "aspect_ratio",
+    "has_exif",
+    "has_datetime",
+    "has_device_model",
+    "has_gps",
+    "has_software_tag",
+    "laplacian_var",
+    "noise_mean",
+    "noise_std",
+    "r_mean",
+    "g_mean",
+    "b_mean",
+    "r_std",
+    "g_std",
+    "b_std",
+    "keyword_count",
+    "has_amount",
+    "has_reference",
+    "text_length"
+  ],
+  "results": {
+    "KNN (k=5)": {
+      "cv_accuracy": 0.2,
+      "test_accuracy": 1.0,
+      "roc_auc": 1.0
+    },
+    "KNN (k=7)": {
+      "cv_accuracy": 0.5667,
+      "test_accuracy": 1.0,
+      "roc_auc": 1.0
+    },
+    "Naive Bayes": {
+      "cv_accuracy": 0.8,
+      "test_accuracy": 1.0,
+      "roc_auc": 1.0
+    }
+  },
+  "class_labels": {
+    "0": "Real",
+    "1": "Fake"
+  }
+}

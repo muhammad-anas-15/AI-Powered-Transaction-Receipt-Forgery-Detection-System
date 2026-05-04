@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canteen Shield | Fake Screenshot Detector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .upload-card { border: 2px dashed #dee2e6; border-radius: 15px; padding: 40px; text-align: center; background: white; cursor: pointer; transition: 0.3s; }
+        .upload-card:hover { border-color: #0d6efd; background-color: #f1f7ff; }
+        .result-badge { font-size: 1.5rem; padding: 10px 20px; border-radius: 10px; }
+        .flag-ok { border-left: 5px solid #198754; background: #e9f7ef; }
+        .flag-warning { border-left: 5px solid #ffc107; background: #fffdf5; }
+        .flag-danger { border-left: 5px solid #dc3545; background: #fff5f5; }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <header class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary">Canteen Shield</h1>
+            <p class="lead">AI-Powered Payment Verification System</p>
+        </header>
+
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="upload-card mb-4" onclick="document.getElementById('fileInput').click()">
+                    <h3 class="mb-3">Upload Screenshot</h3>
+                    <p class="text-muted">Drag and drop or click to browse</p>
+                    <input type="file" id="fileInput" hidden accept="image/*" onchange="handleUpload(this)">
+                </div>
+
+                <div id="loading" class="text-center d-none">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2">Analyzing digital forensics...</p>
+                </div>
+
+                <div id="resultArea" class="d-none">
+                    <div id="verdictBox" class="text-center p-4 mb-4 rounded-3 shadow-sm">
+                        <h2 id="verdictText"></h2>
+                        <p class="mb-0">Confidence: <span id="confidenceValue"></span>%</p>
+                    </div>
+
+                    <h5 class="mb-3">Forensic Breakdown</h5>
+                    <div id="flagsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function handleUpload(input) {
+            if (!input.files[0]) return;
+            
+            const formData = new FormData();
+            formData.append('file', input.files[0]);
+
+            document.getElementById('loading').classList.remove('d-none');
+            document.getElementById('resultArea').classList.add('d-none');
+
+            try {
+                const response = await fetch('/predict', { method: 'POST', body: formData });
+                const data = await response.json();
+                
+                displayResults(data);
+            } catch (err) {
+                alert("Error analyzing image. Ensure the server is running.");
+            } finally {
+                document.getElementById('loading').classList.add('d-none');
+            }
+        }
+
+        function displayResults(data) {
+            const area = document.getElementById('resultArea');
+            const box = document.getElementById('verdictBox');
+            const text = document.getElementById('verdictText');
+            const conf = document.getElementById('confidenceValue');
+            const flags = document.getElementById('flagsList');
+
+            area.classList.remove('d-none');
+            flags.innerHTML = '';
+
+            // Verdict Styling
+            text.innerText = data.verdict;
+            conf.innerText = data.confidence;
+            if (data.verdict === 'GENUINE') {
+                box.className = 'text-center p-4 mb-4 rounded-3 shadow-sm bg-success text-white';
+            } else {
+                box.className = 'text-center p-4 mb-4 rounded-3 shadow-sm bg-danger text-white';
+            }
+            
+            // Add this below your 'verdictText' logic
+const details = document.getElementById('flagsList');
+const cnnInfo = document.createElement('div');
+cnnInfo.className = "mb-3 p-3 bg-light rounded border";
+cnnInfo.innerHTML = `
+    <strong>Neural Network Visual Score:</strong> ${ (data.cnn_raw * 100).toFixed(1) }% 
+    <div class="progress mt-2" style="height: 10px;">
+        <div class="progress-bar ${data.cnn_raw > 0.5 ? 'bg-danger' : 'bg-success'}" 
+             style="width: ${data.cnn_raw * 100}%"></div>
+    </div>
+`;
+details.prepend(cnnInfo);
+
+            // Flag Rendering
+            data.flags.forEach(f => {
+                const div = document.createElement('div');
+                div.className = `p-3 mb-2 shadow-sm flag-${f.level}`;
+                div.innerHTML = `<strong>${f.level.toUpperCase()}:</strong> ${f.message}`;
+                flags.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>

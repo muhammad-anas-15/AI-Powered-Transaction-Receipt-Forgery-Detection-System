@@ -1,0 +1,17 @@
+# Web Framework
+flask
+werkzeug
+
+# Classical ML & Math
+numpy
+pandas
+scikit-learn
+joblib
+
+# Image Processing & Deep Learning (Advanced)
+tensorflow
+opencv-python
+pillow
+
+# Text Recognition (Basic/Rules)
+easyocr
